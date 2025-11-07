@@ -1,0 +1,45 @@
+---
+- name: Install Docker on Ubuntu
+  hosts: frontend, backend
+  become: yes # Run tasks with sudo privileges
+  vars:
+    dependencies: 
+      - aptitude
+      - apt-transport-https
+      - ca-certificates
+      - curl
+      - software-properties-common
+    docker_pkg:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+  tasks:
+    - name: Install aptitude and other dependencies
+      apt:
+        name: "{{ item }}"
+        state: present
+        update_cache: yes
+      with_items: "{{ dependencies }}"
+
+    - name: Add Docker GPG key
+      apt_key:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        state: present
+
+    - name: Add Docker APT repository
+      apt_repository:
+        repo: deb [arch=amd64] https://download.docker.com/linux/ubuntu focal stable
+        state: present
+
+    - name: Install Docker Engine
+      apt:
+        name: "{{ item }}"
+        state: present
+        update_cache: yes
+      with_items: "{{ docker_pkg }}"
+
+    - name: Add '{{ ansible_user }}' to the docker group
+      user:
+        name: "{{ ansible_user }}"
+        groups: docker
+        append: yes

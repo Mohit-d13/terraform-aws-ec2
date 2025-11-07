@@ -1,0 +1,25 @@
+- name: Run Backend Service
+  hosts: backend
+  become: true
+  tasks:
+    - name: Copy env file to remote app_server
+      copy:
+        src: /home/mohit-d13/.env.backend
+        dest: /home/ubuntu/.env.backend
+      
+    - name: Pull backend image from docker hub and run it
+      community.docker.docker_container:
+        name: backend
+        image: mohitd13/express-flask-pj:backend
+        env_file: /home/ubuntu/.env.backend
+        pull: true 
+        published_ports:
+          - "5000:5000"
+
+    - name: Check container status
+      command: docker ps
+      register: docker_status
+
+    - name: print container status
+      debug:
+        var: docker_status.stdout
